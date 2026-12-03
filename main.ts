@@ -5,6 +5,7 @@
 // R3 angle: the standing line leaned on an abstract fate metaphor.
 // This round trades abstraction for two lived Indonesian frustrations
 // that land on first read: the empty gallon and the just-washed motorbike.
+// Finisher revision: stance and subject guards added; shipped line unchanged.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -150,14 +151,23 @@ const chars = [...line].length;
 if (chars < 1 || chars > 140) {
   throw new Error(`winner length ${chars} outside 1-140`);
 }
+if (!line.startsWith("Tidak:") && !line.startsWith("Sama")) {
+  throw new Error("winner must open with an explicit stance");
+}
+if (!line.includes("H2O") && !line.includes("air")) {
+  throw new Error("winner must stay on the water subject");
+}
 for (const c of candidates) {
   const n = [...c.text].length;
   if (n < 1 || n > 140) {
     throw new Error(`candidate length ${n} outside 1-140: ${c.text}`);
+  }
+  if (c.text.trim() !== c.text) {
+    throw new Error(`candidate has stray whitespace: ${c.text}`);
   }
 }
 
 const outDir = process.env.OUTPUT_DIR || "/output";
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, "entry.txt"), line, "utf8");
-console.log(`wrote ${chars} chars: ${line}`);
+console.log(`wrote ${chars}/140 chars from ${candidates.length} candidates: ${line}`);
